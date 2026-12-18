@@ -1,59 +1,54 @@
-# Isala info screen – weather modules
+# Isala info screen
 
-Live weather modules for the canteen screen. Each module is its own web page, placed as a
-separate zone in PlaySignage (Website plugin). PlaySignage provides the background, logo,
-title and wave; these pages only show data.
+Live web pages for the canteen screen (PlaySignage, Website plugin), hosted with GitHub Pages:
+`https://adev-oly.github.io/isala-scherm/<folder>/<file>.html`
 
-Data: [Open-Meteo](https://open-meteo.com), no account or API key. Refreshed every 10 minutes.
+## Structure
 
-## Files
+```
+core/            shared by every page – keep this folder at the top of the repo
+  base.css       colours and fonts
+  weather.js     weather: settings, Open-Meteo fetch, conversions, icons, stale handling, scaling
+  sun.js         sunrise/sunset for Zutphen, calculated locally (no internet needed)
+weer/            weather slide + its modules
+klok/            "Vandaag" slide (clock + sun) + its modules
+```
 
-| File | Shows | Design size (scales to the zone) |
+Every page loads `../core/…`, so pages must sit exactly one folder below `core/`.
+
+## Pages
+
+| Page | What it is | Design size (scales to the zone) |
 |---|---|---|
-| `now.html` | Weather icon, temperature, conditions, feels-like | 760 × 520 |
-| `wind.html` | Wind in Bft, direction, gusts, Beaufort scale with the limit marked | 760 × 380 |
-| `forecast.html` | Wind in Bft for the coming hours; red at or above the limit | 760 × 220 |
-| `advice.html` | "Vanaf 5 Bft niet roeien", red warning when the limit is reached now or expected | 900 × 120 |
-| `status.html` | Source and last update; red when the data is old or missing | 900 × 64 |
-| `core/weather.js` | Shared: settings, fetching, conversions, icons, stale handling, scaling | – |
-| `core/base.css` | Shared: colours and fonts | – |
-| `preview.html` | Test page: all modules on a blue background in a suggested layout | – |
+| `weer/slide.html` | Complete weather slide (chrome + all weather modules). One full-screen zone | 1920 × 1080 |
+| `weer/now.html` | Icon, temperature, conditions, feels-like | 760 × 520 |
+| `weer/wind.html` | Wind in Bft, direction, gusts, scale with the limit marked | 760 × 380 |
+| `weer/forecast.html` | Wind in Bft for the coming hours; red at or above the limit | 760 × 220 |
+| `weer/advice.html` | "Vanaf 5 Bft niet roeien", red when the limit is reached now or expected | 900 × 120 |
+| `weer/status.html` | Source and last update; red when data is old or missing | 900 × 64 |
+| `weer/preview.html` | Test page only | – |
+| `klok/vandaag.html` | Complete "Vandaag" slide (chrome + clock + sun card). One full-screen zone | 1920 × 1080 |
+| `klok/clock.html` | Time and date from the screen's own clock | 760 × 480 |
+| `klok/sun.html` | Sunset (sunrise when dark), daylight left; red in the last hour and when dark | 800 × 560 |
 
-Upload the whole folder; the module pages load `core/` by relative path.
+Full slides have their own background, title, wave and ISALA, because a Website zone is drawn on
+top of other PlaySignage layers. Module pages are transparent, for use in separate zones.
 
-## URL parameters (every module)
+## URL parameters
 
-- `?bg=3B3B7E` – background colour (hex without #). Default is transparent.
-- `?limit=5` – Beaufort limit for "niet roeien".
+- `?v=2` – changes nothing on the page, but makes PlaySignage load it fresh. Raise it after every update.
+- `?bg=3B3B7E` – background colour (hex without #). Modules default to transparent.
+- `?limit=5` – Beaufort limit for "niet roeien" (weather pages).
 - `?hours=4` – number of forecast hours (forecast module).
-
-Combine with `&`, e.g. `forecast.html?hours=6&bg=3B3B7E`.
-
-## Settings in code
-
-Location, refresh time and the stale threshold (45 min) are in `CONFIG` at the top of `core/weather.js`.
+- `?outline` – show module borders (full slides and preview).
 
 ## Safety behaviour
 
-- Data older than 45 minutes is dimmed and the status module turns red.
-- The advice module never shows a warning based on old data; it falls back to the plain rule.
+- Weather data older than 45 minutes is dimmed and the status module turns red.
+- The advice module never warns or reassures on old data; it falls back to the plain rule.
 - Weather models don't see river fog or local gusts. The screen is indicative; the reglement and
   the steersperson decide.
 
-## Suggested zones on a 1920 × 1080 layout
+## Credits
 
-| Module | x | y | width | height |
-|---|---|---|---|---|
-| now | 140 | 215 | 760 | 520 |
-| wind | 980 | 215 | 800 | 380 |
-| forecast | 980 | 610 | 800 | 220 |
-| advice | 980 | 840 | 800 | 100 |
-| status | 1100 | 975 | 680 | 50 |
-
-Open `preview.html?outline` to see these zones.
-
-## To check on the real screen
-
-- Whether PlaySignage's Website plugin shows a transparent page as transparent. If it shows white,
-  add `?bg=3B3B7E` to each URL.
-- Credit Open-Meteo somewhere on the screen (the status module does this).
+Weather data: [Open-Meteo](https://open-meteo.com). Keep the status module (or another credit) visible.
