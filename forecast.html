@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Isala weer – Komende uren</title>
+<link rel="stylesheet" href="core/base.css">
+<style>
+.row { display: grid; grid-template-columns: repeat(var(--n, 4), minmax(0, 1fr)); gap: 16px; margin-top: 12px; }
+.h { text-align: center; }
+.t { font-size: 40px; color: var(--muted); }
+.v { font-size: 84px; line-height: 1.1; }
+</style>
+</head>
+<body>
+<div data-box="760x220">
+  <div class="label">Wind komende uren (Bft)</div>
+  <div class="row value" id="row"></div>
+</div>
+<script src="core/weather.js"></script>
+<script>
+IsalaWeather.start((m) => {
+  if (!m) return;
+  const row = document.getElementById('row');
+  row.style.setProperty('--n', m.hours.length);
+  row.innerHTML = m.hours.map((h) =>
+    '<div class="h"><div class="t">' + h.time + '</div><div class="head v' + (h.overLimit ? ' pill-danger' : '') + '">' + h.bft + '</div></div>'
+  ).join('');
+});
+</script>
+</body>
+</html>
