@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Isala – Klok</title>
+<link rel="stylesheet" href="core/base.css">
+<style>
+.time { font-size: 300px; letter-spacing: -4px; }
+.date { font-size: 76px; font-weight: 500; margin-top: 24px; }
+</style>
+</head>
+<body>
+<div data-box="760x480">
+  <div class="head time" id="time">–:–</div>
+  <div class="date" id="date">&nbsp;</div>
+</div>
+<script>
+// Uses the screen's own clock (Android syncs it automatically)
+const TZ = 'Europe/Amsterdam';
+function fit() {
+  const box = document.querySelector('[data-box]');
+  const [w, h] = box.dataset.box.split('x').map(Number);
+  box.style.width = w + 'px'; box.style.height = h + 'px';
+  box.style.transform = 'scale(' + Math.min(innerWidth / w, innerHeight / h) + ')';
+}
+const bg = new URLSearchParams(location.search).get('bg');
+if (bg && /^[0-9a-fA-F]{3,8}$/.test(bg)) document.documentElement.style.background = '#' + bg;
+function draw() {
+  const now = new Date();
+  document.getElementById('time').textContent = now.toLocaleTimeString('nl-NL', { timeZone: TZ, hour: '2-digit', minute: '2-digit' });
+  document.getElementById('date').textContent = now.toLocaleDateString('nl-NL', { timeZone: TZ, weekday: 'long', day: 'numeric', month: 'long' });
+}
+addEventListener('resize', fit); fit();
+draw(); setInterval(draw, 10000);
+</script>
+</body>
+</html>
