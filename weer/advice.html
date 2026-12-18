@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Isala weer – Windadvies</title>
-<link rel="stylesheet" href="core/base.css">
+<link rel="stylesheet" href="../core/base.css">
 <style>
 #rule { font-size: 56px; font-weight: 600; align-self: flex-start; white-space: nowrap; }
 #rule.pill-danger { padding: 6px 24px; }
@@ -14,7 +14,7 @@
 <div data-box="900x120">
   <div id="rule">Vanaf 5 Bft niet roeien</div>
 </div>
-<script src="core/weather.js"></script>
+<script src="../core/weather.js"></script>
 <script>
 IsalaWeather.start((m, meta) => {
   const el = document.getElementById('rule'), limit = meta.config.limitBft;

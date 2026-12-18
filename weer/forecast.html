@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Isala weer – Komende uren</title>
-<link rel="stylesheet" href="core/base.css">
+<link rel="stylesheet" href="../core/base.css">
 <style>
 .row { display: grid; grid-template-columns: repeat(var(--n, 4), minmax(0, 1fr)); gap: 16px; margin-top: 12px; }
 .h { text-align: center; }
@@ -17,7 +17,7 @@
   <div class="label">Wind komende uren (Bft)</div>
   <div class="row value" id="row"></div>
 </div>
-<script src="core/weather.js"></script>
+<script src="../core/weather.js"></script>
 <script>
 IsalaWeather.start((m) => {
   if (!m) return;

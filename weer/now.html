@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Isala weer – Nu</title>
-<link rel="stylesheet" href="core/base.css">
+<link rel="stylesheet" href="../core/base.css">
 <style>
 .top { display: flex; align-items: center; gap: 36px; }
 .top svg { width: 180px; height: 180px; flex: none; stroke-width: 1.4; }
@@ -22,7 +22,7 @@
   <div class="cond value" id="cond">Weer laden…</div>
   <div class="feels value" id="feels">&nbsp;</div>
 </div>
-<script src="core/weather.js"></script>
+<script src="../core/weather.js"></script>
 <script>
 IsalaWeather.start((m, meta) => {
   if (!m) { if (meta.error) document.getElementById('cond').textContent = 'Geen weerdata'; return; }

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Isala weer – Wind</title>
-<link rel="stylesheet" href="core/base.css">
+<link rel="stylesheet" href="../core/base.css">
 <style>
 .big { display: flex; align-items: flex-end; gap: 36px; }
 .bft { font-size: 180px; }
@@ -30,7 +30,7 @@
   </div>
   <div class="scale value" id="scale"></div>
 </div>
-<script src="core/weather.js"></script>
+<script src="../core/weather.js"></script>
 <script>
 IsalaWeather.start((m, meta) => {
   const limit = meta.config.limitBft, bft = m ? m.wind.bft : 0;
