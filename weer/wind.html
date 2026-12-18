@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Isala weer – Wind</title>
+<link rel="stylesheet" href="core/base.css">
+<style>
+.big { display: flex; align-items: flex-end; gap: 36px; }
+.bft { font-size: 180px; }
+.side { display: flex; flex-direction: column; gap: 6px; padding-bottom: 14px; }
+.dir { font-size: 64px; font-weight: 500; }
+.dir span { color: var(--muted); font-weight: 400; }
+.gust { font-size: 48px; color: var(--muted); }
+.scale { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 10px; margin-top: 36px; }
+.scale div { height: 36px; border-radius: 6px; background: var(--track); }
+.scale div.on { background: var(--text); }
+.scale div.on.danger { background: var(--red); }
+.scale div.limit { box-shadow: inset 0 0 0 4px var(--red); }
+</style>
+</head>
+<body>
+<div data-box="760x380">
+  <div class="big value">
+    <div class="head bft" id="bft">– Bft</div>
+    <div class="side">
+      <div class="dir"><span>Wind</span> <b id="dir" style="font-weight: 500"></b></div>
+      <div class="gust" id="gust"></div>
+    </div>
+  </div>
+  <div class="scale value" id="scale"></div>
+</div>
+<script src="core/weather.js"></script>
+<script>
+IsalaWeather.start((m, meta) => {
+  const limit = meta.config.limitBft, bft = m ? m.wind.bft : 0;
+  document.getElementById('scale').innerHTML = Array.from({ length: 8 }, (_, i) => {
+    const f = i + 1, cls = [];
+    if (f <= bft) cls.push('on');
+    if (f >= limit && f <= bft) cls.push('danger');
+    if (f === limit) cls.push('limit');
+    return '<div class="' + cls.join(' ') + '"></div>';
+  }).join('');
+  if (!m) return;
+  document.getElementById('bft').textContent = m.wind.bft + ' Bft';
+  document.getElementById('dir').textContent = m.wind.dir;
+  document.getElementById('gust').textContent = 'Stoten ' + m.wind.gustBft + ' Bft';
+});
+</script>
+</body>
+</html>
