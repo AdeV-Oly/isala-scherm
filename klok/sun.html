@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Isala – Zonsopkomst en -ondergang</title>
+<link rel="stylesheet" href="core/base.css">
+<style>
+.lbl { display: flex; align-items: center; gap: 24px; font-size: 64px; font-weight: 500; }
+.lbl svg { width: 72px; height: 72px; stroke-width: 1.8; }
+.time { font-size: 210px; line-height: 1.05; }
+#line { font-size: 64px; font-weight: 600; align-self: flex-start; }
+#line.pill-danger { padding: 4px 20px; }
+.rule { font-size: 52px; color: var(--muted); margin-top: 12px; }
+</style>
+</head>
+<body>
+<div data-box="800x560">
+  <div class="lbl">
+    <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 18h18"/><path d="M7 18a5 5 0 0 1 10 0"/><path d="M12 7V4"/><path d="M4.9 11.1 3.5 9.7"/><path d="M19.1 11.1l1.4-1.4"/><path d="M9 21h6"/></svg>
+    <span id="label">Zonsondergang</span>
+  </div>
+  <div class="head time" id="time">–:–</div>
+  <div id="line">&nbsp;</div>
+  <div class="rule">Roeien in het donker is niet toegestaan</div>
+</div>
+<script src="core/sun.js"></script>
+<script>
+// Scale the design box to the zone (same approach as the weather modules)
+function fit() {
+  const box = document.querySelector('[data-box]');
+  const [w, h] = box.dataset.box.split('x').map(Number);
+  box.style.width = w + 'px'; box.style.height = h + 'px';
+  box.style.transform = 'scale(' + Math.min(innerWidth / w, innerHeight / h) + ')';
+}
+const bg = new URLSearchParams(location.search).get('bg');
+if (bg && /^[0-9a-fA-F]{3,8}$/.test(bg)) document.documentElement.style.background = '#' + bg;
+
+function draw() {
+  const s = IsalaSun.status();
+  document.getElementById('label').textContent = s.label;
+  document.getElementById('time').textContent = s.time;
+  const line = document.getElementById('line');
+  line.textContent = s.line;
+  line.className = (s.dark || s.soon) ? 'pill-danger' : '';
+}
+addEventListener('resize', fit); fit();
+draw(); setInterval(draw, 30000);
+</script>
+</body>
+</html>
