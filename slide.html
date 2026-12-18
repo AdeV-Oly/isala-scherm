@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Isala weer – alle modules, transparant</title>
+<!--
+  For PlaySignage: all weather modules in one zone, transparent background.
+  The layout box is only the content area (1640 × 810), so the title, logo and wave
+  of the PlaySignage layout stay visible around it. It scales to fit the zone;
+  any leftover space stays transparent instead of showing bars.
+  Optional: ?bg=3B3B7E for a background colour, ?outline to show the module borders.
+-->
+<style>
+  html, body { margin: 0; height: 100%; background: transparent; overflow: hidden; }
+  body { display: flex; align-items: center; justify-content: center; }
+  #box { width: 1640px; height: 810px; flex: none; position: relative; transform-origin: center; }
+  iframe { position: absolute; border: 0; background: transparent; color-scheme: normal; }
+  body.outline iframe { outline: 2px dashed rgba(237, 236, 242, .4); }
+</style>
+</head>
+<body>
+<div id="box">
+  <iframe src="now.html"      allowtransparency="true" style="left: 0;    top: 0;   width: 760px; height: 520px" title="Nu"></iframe>
+  <iframe src="wind.html"     allowtransparency="true" style="left: 840px; top: 0;   width: 800px; height: 380px" title="Wind"></iframe>
+  <iframe src="forecast.html" allowtransparency="true" style="left: 840px; top: 395px; width: 800px; height: 220px" title="Komende uren"></iframe>
+  <iframe src="advice.html"   allowtransparency="true" style="left: 840px; top: 625px; width: 800px; height: 100px" title="Windadvies"></iframe>
+  <iframe src="status.html"   allowtransparency="true" style="left: 960px; top: 760px; width: 680px; height: 50px"  title="Status"></iframe>
+</div>
+<script>
+  const p = new URLSearchParams(location.search);
+  const bg = p.get('bg');
+  if (bg && /^[0-9a-fA-F]{3,8}$/.test(bg)) document.documentElement.style.background = '#' + bg;
+  if (p.has('outline')) document.body.classList.add('outline');
+  const fit = () => {
+    const s = Math.min(innerWidth / 1640, innerHeight / 810);
+    document.getElementById('box').style.transform = 'scale(' + s + ')';
+  };
+  addEventListener('resize', fit); fit();
+</script>
+</body>
+</html>
