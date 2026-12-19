@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Isala – Waterstand grafiek</title>
+<link rel="stylesheet" href="../core/base.css">
+<style>
+#chart { display: block; margin-top: 16px; }
+#chart text { font-family: var(--font-body); fill: var(--muted); font-size: 30px; }
+#chart .lim { fill: var(--text); font-weight: 600; }
+.legend { display: flex; gap: 40px; font-size: 34px; color: var(--muted); margin-top: 12px; }
+.legend span::before { content: ''; display: inline-block; width: 44px; height: 0; border-top: 5px solid var(--text); vertical-align: middle; margin-right: 12px; }
+.legend .fc::before { border-top-style: dashed; opacity: .7; }
+</style>
+</head>
+<body>
+<div data-box="800x600">
+  <div class="label" id="title">Afgelopen 2 dagen en verwachting</div>
+  <svg id="chart" class="value" width="800" height="470" viewBox="0 0 800 470" aria-label="Waterstand grafiek" role="img"></svg>
+  <div class="legend value"><span>Gemeten</span><span class="fc" id="fcLegend">Verwachting</span></div>
+</div>
+<script src="../core/water.js"></script>
+<script>
+const W = 800, H = 470, PAD = { l: 78, r: 96, t: 16, b: 52 };
+const TZ = IsalaWater.CONFIG.timezone;
+
+IsalaWater.start((m, meta) => {
+  const svg = document.getElementById('chart');
+  if (!m) { svg.innerHTML = ''; return; }
+  const L = meta.config.limits;
+  const pts = m.past.concat(m.forecast);
+  document.getElementById('fcLegend').style.display = m.forecast.length ? '' : 'none';
+  document.getElementById('title').textContent = m.forecast.length ? 'Afgelopen 2 dagen en verwachting' : 'Afgelopen 2 dagen';
+
+  // Domains: always show both limits, so the distance to them is visible
+  const t0 = m.past[0].t.getTime(), t1 = pts[pts.length - 1].t.getTime();
+  const vals = pts.map((p) => p.cm);
+  const lo = Math.floor((Math.min(...vals) - 40) / 50) * 50;
+  const hi = Math.ceil((Math.max(Math.max(...vals) + 40, L.ban + 30)) / 50) * 50;
+  const x = (t) => PAD.l + (t - t0) / (t1 - t0) * (W - PAD.l - PAD.r);
+  const y = (v) => H - PAD.b - (v - lo) / (hi - lo) * (H - PAD.t - PAD.b);
+  const path = (arr) => arr.map((p, i) => (i ? 'L' : 'M') + x(p.t.getTime()).toFixed(1) + ' ' + y(p.cm).toFixed(1)).join(' ');
+
+  let g = '';
+  // Horizontal grid every metre (or half metre on a small range)
+  const step = (hi - lo) > 300 ? 100 : 50;
+  for (let v = Math.ceil(lo / step) * step; v <= hi; v += step) {
+    g += '<line x1="' + PAD.l + '" x2="' + (W - PAD.r) + '" y1="' + y(v) + '" y2="' + y(v) + '" stroke="rgba(237,236,242,.15)" stroke-width="2"/>';
+    g += '<text x="' + (PAD.l - 14) + '" y="' + (y(v) + 10) + '" text-anchor="end">' + (v / 100).toFixed(step === 100 ? 0 : 1).replace('.', ',') + '</text>';
+  }
+  // Day ticks at local midnight
+  for (let t = t0; t <= t1; t += 3600e3) {
+    const d = new Date(t);
+    const hh = Number(d.toLocaleString('nl-NL', { timeZone: TZ, hour: '2-digit', hourCycle: 'h23' }));
+    if (hh !== 0) continue;
+    const X = x(t);
+    g += '<line x1="' + X + '" x2="' + X + '" y1="' + PAD.t + '" y2="' + (H - PAD.b) + '" stroke="rgba(237,236,242,.12)" stroke-width="2"/>';
+    g += '<text x="' + (X + 10) + '" y="' + (H - 14) + '">' + d.toLocaleDateString('nl-NL', { timeZone: TZ, weekday: 'short' }) + '</text>';
+  }
+  // Club limits
+  [[L.ijssel, '6,50', '14 10'], [L.ban, '7,00', '']].forEach(([v, label, dash]) => {
+    g += '<line x1="' + PAD.l + '" x2="' + (W - PAD.r) + '" y1="' + y(v) + '" y2="' + y(v) + '" stroke="#F32737" stroke-width="4"' + (dash ? ' stroke-dasharray="' + dash + '"' : '') + '/>';
+    g += '<text class="lim" x="' + (W - PAD.r + 12) + '" y="' + (y(v) + 10) + '">' + label + '</text>';
+  });
+  // Now
+  const nx = x(m.past[m.past.length - 1].t.getTime());
+  g += '<line x1="' + nx + '" x2="' + nx + '" y1="' + PAD.t + '" y2="' + (H - PAD.b) + '" stroke="rgba(237,236,242,.5)" stroke-width="2" stroke-dasharray="4 8"/>';
+  g += '<text x="' + (nx - 10) + '" y="' + (PAD.t + 28) + '" text-anchor="end">nu</text>';
+  // Lines
+  if (m.forecast.length) {
+    const fc = [m.past[m.past.length - 1]].concat(m.forecast);
+    g += '<path d="' + path(fc) + '" fill="none" stroke="#EDECF2" stroke-opacity=".7" stroke-width="5" stroke-dasharray="14 10" stroke-linecap="round"/>';
+  }
+  g += '<path d="' + path(m.past) + '" fill="none" stroke="#EDECF2" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>';
+  g += '<circle cx="' + nx + '" cy="' + y(m.cm) + '" r="12" fill="#EDECF2"/>';
+  svg.innerHTML = g;
+});
+</script>
+</body>
+</html>

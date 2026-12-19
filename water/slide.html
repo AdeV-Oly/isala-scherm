@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Isala – Waterstand IJssel</title>
+<!--
+  For PlaySignage: one full-screen Website zone. Contains the slide chrome
+  (blue background, red line + title, wave, ISALA) plus the water-level modules.
+  A website zone is drawn on top of other PlaySignage layers, so the chrome and clock live here.
+  Scales to fit; any leftover space gets the same blue, so no bars.
+  Optional: ?bg=RRGGBB other background, ?outline shows the module borders.
+-->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Oswald:wght@500;600;700&display=swap">
+<style>
+  html, body { margin: 0; height: 100%; background: #3B3B7E; overflow: hidden; }
+  body { display: flex; align-items: center; justify-content: center; color: #EDECF2; font-family: Barlow, sans-serif; }
+  #slide { width: 1920px; height: 1080px; flex: none; position: relative; overflow: hidden; transform-origin: center; }
+  .kicker { position: absolute; left: 140px; top: 110px; display: flex; align-items: center; gap: 28px; }
+  .kicker .bar { width: 120px; height: 16px; background: #F32737; }
+  .kicker .label { font-family: Oswald, sans-serif; font-weight: 500; font-size: 56px; letter-spacing: 6px; text-transform: uppercase; line-height: 1; }
+  .wave { position: fixed; left: 0; bottom: 0; width: 100%; height: 170px; }
+  .mark { position: absolute; left: 140px; bottom: 56px; font-family: Oswald, sans-serif; font-weight: 700; font-size: 56px; letter-spacing: 8px; line-height: 1; }
+  iframe { position: absolute; border: 0; background: transparent; }
+  body.outline iframe { outline: 2px dashed rgba(237, 236, 242, .4); }
+</style>
+</head>
+<body>
+<svg class="wave" id="wave" preserveAspectRatio="none" viewBox="0 0 1920 170" aria-hidden="true"><path d="M0 90 C 240 30, 480 150, 720 90 S 1200 30, 1440 90 S 1800 150, 1920 90 V170 H0 Z" fill="#EDECF2" fill-opacity="0.10"></path><path d="M0 120 C 260 70, 520 170, 780 120 S 1300 70, 1560 120 S 1840 160, 1920 130 V170 H0 Z" fill="#EDECF2" fill-opacity="0.07"></path></svg>
+<div id="slide">
+  <div class="kicker"><div class="bar"></div><div class="label">Waterstand IJssel</div></div>
+
+  <iframe src="level.html" style="left: 140px; top: 215px; width: 780px; height: 620px" title="Waterstand"></iframe>
+  <iframe src="chart.html" style="left: 980px; top: 215px; width: 800px; height: 600px" title="Grafiek"></iframe>
+
+  <div class="mark">ISALA</div>
+  <div style="position: absolute; right: 140px; bottom: 56px; font-size: 40px; opacity: .8; line-height: 1">Bron: Rijkswaterstaat</div>
+</div>
+<script>
+  const p = new URLSearchParams(location.search);
+  const bg = p.get('bg');
+  if (bg && /^[0-9a-fA-F]{3,8}$/.test(bg)) document.documentElement.style.background = '#' + bg;
+  if (p.has('outline')) document.body.classList.add('outline');
+  const fit = () => {
+    const s = Math.min(innerWidth / 1920, innerHeight / 1080);
+    document.getElementById('slide').style.transform = 'scale(' + s + ')';
+    // the wave spans the whole zone, at the slide's scale, anchored to the slide's bottom edge
+    const gap = (innerHeight - 1080 * s) / 2;
+    const w = document.getElementById('wave');
+    w.style.height = (170 * s + gap) + 'px';
+  };
+  addEventListener('resize', fit); fit();
+</script>
+</body>
+</html>
