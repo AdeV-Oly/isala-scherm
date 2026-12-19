@@ -38,6 +38,7 @@ Every page loads `../core/…`, so pages must sit exactly one folder below `core
 | `klok/sun.html` | Sunset (sunrise when dark), daylight left; red in the last hour and when dark | 800 × 560 |
 | `water/slide.html` | Complete water-level slide (chrome + level + chart). One full-screen zone | 1920 × 1080 |
 | `water/level.html` | Level in m +NAP, 6-hour trend, red above 6,50 / 7,00 m or when the forecast crosses 6,50 m | 780 × 620 |
+| `water/temp.html` | Water temperature (nearest station with data); red below 15 °C and below 10 °C | 780 × 180 |
 | `water/chart.html` | Last 2 days measured + Rijkswaterstaat forecast, with the 6,50 and 7,00 m lines | 800 × 600 |
 
 Full slides have their own background, title, wave and ISALA, because a Website zone is drawn on
@@ -63,6 +64,11 @@ The screen can't reliably call Rijkswaterstaat directly, so a scheduled GitHub A
 First run: the script looks up all locations with "zutphen" in the catalogue, prefers "Zutphen Noord",
 and uses the first one with recent data. The log lists the candidates. To force a station, set `STATION`
 in `.github/workflows/waterstand.yml`. Limits (6,50 and 7,00 m) are in `CONFIG` in `core/water.js`.
+
+Water temperature isn't measured at every gauge. The script tries the level station first, then the
+nearest IJssel stations (Deventer, Olst, Doesburg, Westervoort, Lobith) and remembers the first with recent
+data; the slide names that station when it isn't Zutphen. Force one with `TEMP_STATION` in the workflow.
+Temperature limits (15 and 10 °C) are in `CONFIG.tempLimits` in `core/water.js`.
 
 Data: Rijkswaterstaat, public domain (CC0).
 
