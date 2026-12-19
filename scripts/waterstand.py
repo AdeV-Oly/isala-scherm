@@ -6,8 +6,10 @@ Runs in GitHub Actions every 15 minutes (see .github/workflows/waterstand.yml) a
 one JSON file that the screen reads. Standard library only, no installs needed.
 
 Usage:  python3 scripts/waterstand.py <output.json>
-Env:    STATION  – Rijkswaterstaat location code to use (optional). Without it, the script
-                   reuses the code from the previous output, or looks Zutphen up in the catalogue.
+Env:    STATION       – location code for the water level (optional). Without it, the script
+                        reuses the previous code, or looks Zutphen up in the catalogue.
+        TEMP_STATION  – location code for water temperature (optional). Without it: the level
+                        station, else the nearest IJssel station with recent data.
 
 API docs: https://ddapi20-waterwebservices.rijkswaterstaat.nl/swagger-ui/index.html
 """
@@ -67,35 +69,79 @@ def walk(node):
             yield from walk(v)
 
 
-def find_candidates():
-    log("Looking up Zutphen in the catalogue (can take ~30 s)…")
-    cat = post("/METADATASERVICES/OphalenCatalogus",
-               {"CatalogusFilter": {"Grootheden": True, "Hoedanigheden": True, "Eenheden": True, "Compartimenten": True}})
+_catalogue = None
+
+
+def find_candidates(search=(SEARCH,)):
+    global _catalogue
+    if _catalogue is None:
+        log("Downloading the catalogue (can take ~30 s)…")
+        _catalogue = post("/METADATASERVICES/OphalenCatalogus",
+                          {"CatalogusFilter": {"Grootheden": True, "Hoedanigheden": True, "Eenheden": True, "Compartimenten": True}})
+    cat = _catalogue
     seen, out = set(), []
     for d in walk(cat):
         code, name = d.get("Code"), d.get("Naam")
         if isinstance(code, str) and isinstance(name, str) and code not in seen:
-            if SEARCH in name.lower() or SEARCH in code.lower():
+            hit = next((i for i, q in enumerate(search) if q in name.lower() or q in code.lower()), None)
+            if hit is not None:
                 seen.add(code)
-                out.append({"code": code, "name": name})
-    out.sort(key=lambda c: (PREFER not in c["name"].lower() and PREFER not in c["code"].lower(), c["code"]))
+                out.append({"code": code, "name": name, "_rank": hit})
+    out.sort(key=lambda c: (c["_rank"], PREFER not in c["name"].lower() and PREFER not in c["code"].lower(), c["code"]))
+    for c in out:
+        c.pop("_rank")
     log("Candidates:", json.dumps(out, ensure_ascii=False))
     return out
 
 
+# Water temperature isn't measured everywhere: try Zutphen first, then the nearest IJssel stations.
+TEMP_SEARCH = ("zutphen", "deventer", "olst", "doesburg", "westervoort", "lobith")
+
+
+def water_temperature(station, previous, now):
+    code = os.environ.get("TEMP_STATION") or (previous.get("temperature") or {}).get("station", {}).get("code")
+    tries = [{"code": code, "name": (previous.get("temperature") or {}).get("station", {}).get("name", code)}] if code else [station]
+    found = None
+    for attempt in (1, 2):
+        for c in tries:
+            pts = series(c["code"], "meting", now - dt.timedelta(hours=24), now, TEMP)
+            log(f"Temperature {c['code']}: {len(pts)} values in the last 24 h")
+            if pts and pts[-1][0] > now - dt.timedelta(hours=12):
+                found = (c, pts)
+                break
+        if found or attempt == 2:
+            break
+        tries = [c for c in find_candidates(TEMP_SEARCH) if c["code"] != station["code"]][:12]
+    if not found:
+        log("No water temperature found nearby; leaving it out.")
+        return None
+    c, pts = found
+    t, v = pts[-1]
+    return {"station": c, "time": iso(t), "celsius": round(v, 1)}
+
+
 # ---------- measurements ----------
-def series(code, proces, start, end):
-    meta = {"Compartiment": {"Code": "OW"}, "Grootheid": {"Code": "WATHTE"},
-            "Eenheid": {"Code": "cm"}, "Hoedanigheid": {"Code": "NAP"}}
+LEVEL = {"Compartiment": {"Code": "OW"}, "Grootheid": {"Code": "WATHTE"},
+         "Eenheid": {"Code": "cm"}, "Hoedanigheid": {"Code": "NAP"}}
+TEMP = {"Compartiment": {"Code": "OW"}, "Grootheid": {"Code": "T"},
+        "Eenheid": {"Code": "oC"}, "Hoedanigheid": {"Code": "NVT"}}
+
+
+def series(code, proces, start, end, meta=LEVEL):
     body = {"Locatie": {"Code": code},
             "AquoPlusWaarnemingMetadata": {"AquoMetadata": dict(meta, ProcesType=proces)},
             "Periode": {"Begindatumtijd": iso(start), "Einddatumtijd": iso(end)}}
     try:
         resp = post("/ONLINEWAARNEMINGENSERVICES/OphalenWaarnemingen", body)
     except urllib.error.HTTPError:
-        log(f"Retrying {code}/{proces} without ProcesType filter")
-        body["AquoPlusWaarnemingMetadata"]["AquoMetadata"] = meta
-        resp = post("/ONLINEWAARNEMINGENSERVICES/OphalenWaarnemingen", body)
+        log(f"Retrying {code}/{proces} with a looser filter")
+        loose = {k: v for k, v in meta.items() if k in ("Compartiment", "Grootheid")}
+        body["AquoPlusWaarnemingMetadata"]["AquoMetadata"] = loose
+        try:
+            resp = post("/ONLINEWAARNEMINGENSERVICES/OphalenWaarnemingen", body)
+        except urllib.error.HTTPError:
+            return []
+    want = meta["Grootheid"]["Code"]
 
     points = {}
     for w in resp.get("WaarnemingenLijst", []) or []:
@@ -103,6 +149,9 @@ def series(code, proces, start, end):
         if isinstance(pt, dict):
             pt = pt.get("Code")
         if pt and str(pt).lower() != proces:
+            continue
+        g = ((w.get("AquoMetadata") or {}).get("Grootheid") or {}).get("Code")
+        if g and g != want:
             continue
         for m in w.get("MetingenLijst", []) or []:
             v = (m.get("Meetwaarde") or {}).get("Waarde_Numeriek")
@@ -152,6 +201,8 @@ def main(out_path):
     future = [(t, v) for t, v in future if t > past[-1][0]]
     log(f"{station['code']}: {len(future)} forecast values")
 
+    temperature = water_temperature(station, previous, now)
+
     t_last, v_last = past[-1]
     ref = [v for t, v in past if t <= t_last - dt.timedelta(hours=6)]
     change6h = round(v_last - ref[-1]) if ref else None
@@ -164,8 +215,9 @@ def main(out_path):
         "unit": "cm NAP",
         "latest": {"time": iso(t_last), "cm": round(v_last)},
         "change6h": change6h,
-        "past": hourly(past) + [[iso(t_last), round(v_last)]],
+        "past": [p for p in hourly(past) if p[0] != iso(t_last)] + [[iso(t_last), round(v_last)]],
         "forecast": hourly(future),
+        "temperature": temperature,
     }
     os.makedirs(os.path.dirname(os.path.abspath(out_path)), exist_ok=True)
     with open(out_path, "w") as f:
