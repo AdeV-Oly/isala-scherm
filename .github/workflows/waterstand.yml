@@ -25,6 +25,7 @@ jobs:
     timeout-minutes: 5
     env:
       STATION: ""   # leave empty on the first run; pin the code from the log here if needed
+      TEMP_STATION: "eefde.sluis.beneden"   # water temperature: Eefde, lock, IJssel side
     steps:
       - uses: actions/checkout@v4
 
