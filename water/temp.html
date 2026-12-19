@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Isala – Watertemperatuur</title>
+<link rel="stylesheet" href="../core/base.css">
+<style>
+.lbl { display: flex; align-items: center; gap: 16px; font-size: 44px; color: var(--muted); white-space: nowrap; }
+.lbl svg { width: 52px; height: 52px; stroke-width: 2; }
+.row { display: flex; align-items: center; gap: 32px; margin-top: 6px; }
+.val { font-size: 100px; white-space: nowrap; flex: none; }
+#tag { font-size: 40px; font-weight: 600; white-space: pre-line; line-height: 1.15; }
+#tag.pill-danger { padding: 4px 18px; }
+</style>
+</head>
+<body>
+<div data-box="780x180">
+  <div class="lbl">
+    <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 14.8V5a2 2 0 1 0-4 0v9.8a4 4 0 1 0 4 0z"/><path d="M12 9v7"/></svg>
+    <span id="lbl">Watertemperatuur</span>
+  </div>
+  <div class="row value">
+    <div class="head val" id="val">–</div>
+    <div id="tag"></div>
+  </div>
+</div>
+<script src="../core/water.js"></script>
+<script>
+IsalaWater.start((m, meta) => {
+  const $ = (id) => document.getElementById(id);
+  const t = m && m.temp, TL = meta.config.tempLimits;
+  if (!t) { $('val').textContent = m ? 'niet beschikbaar' : '–'; $('val').style.fontSize = m ? '56px' : ''; $('tag').textContent = ''; return; }
+  $('val').style.fontSize = '';
+  $('val').textContent = t.text;
+  $('lbl').textContent = 'Watertemperatuur' + (t.local ? '' : ' (' + t.station + ')');
+  document.querySelector('.row').style.opacity = t.stale ? '.35' : '';
+  // Like the other modules: old data gives no warning and no reassurance.
+  const tag = $('tag');
+  if (t.stale) { tag.className = ''; tag.textContent = 'Geen actuele meting'; }
+  else if (t.state === 'winter') { tag.className = 'pill-danger'; tag.textContent = 'Onder ' + TL.winter + ' °C:\nzie regels koud water'; }
+  else if (t.state === 'vest') { tag.className = 'pill-danger'; tag.textContent = 'Onder ' + TL.vest + ' °C:\nstuurman draagt vest'; }
+  else { tag.className = ''; tag.textContent = ''; }
+});
+</script>
+</body>
+</html>
