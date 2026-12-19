@@ -95,36 +95,70 @@ def find_candidates(search=(SEARCH,)):
 
 
 # Water temperature isn't measured everywhere: try Zutphen first, then the nearest IJssel stations.
-TEMP_SEARCH = ("zutphen", "deventer", "olst", "doesburg", "westervoort", "lobith")
+TEMP_SEARCH = ("zutphen", "deventer", "olst", "wijhe", "doesburg", "westervoort", "lobith")
+# Loose filter on purpose: only compartment + quantity. Unit/reference codes differ per station,
+# and a wrong one silently returns nothing. The response tells us the real codes.
+TEMP_FILTER = {"Compartiment": {"Code": "OW"}, "Grootheid": {"Code": "T"}}
+
+
+def latest_temperatures(codes):
+    """One request: latest water temperature for each location code that has one."""
+    resp = post("/ONLINEWAARNEMINGENSERVICES/OphalenLaatsteWaarnemingen", {
+        "LocatieLijst": [{"Code": c} for c in codes],
+        "AquoPlusWaarnemingMetadataLijst": [{"AquoMetadata": TEMP_FILTER}],
+    })
+    found = {}
+    for w in resp.get("WaarnemingenLijst", []) or []:
+        meta = w.get("AquoMetadata") or {}
+        code = (w.get("Locatie") or {}).get("Code")
+        g = (meta.get("Grootheid") or {}).get("Code")
+        unit = (meta.get("Eenheid") or {}).get("Code")
+        if g != "T" or not code:
+            continue
+        for m in w.get("MetingenLijst", []) or []:
+            v = (m.get("Meetwaarde") or {}).get("Waarde_Numeriek")
+            t = m.get("Tijdstip")
+            if v is None or t is None or abs(v) >= MISSING or not (-5 < v < 40):
+                continue
+            t = parse_time(t)
+            if code not in found or t > found[code][0]:
+                found[code] = (t, float(v), unit)
+    if not found:
+        log("Temperature: nothing usable. Response (first 1500 chars):", json.dumps(resp, ensure_ascii=False)[:1500])
+    for code, (t, v, unit) in found.items():
+        log(f"Temperature {code}: {v} {unit} at {iso(t)}")
+    return found
 
 
 def water_temperature(station, previous, now):
-    code = os.environ.get("TEMP_STATION") or (previous.get("temperature") or {}).get("station", {}).get("code")
-    tries = [{"code": code, "name": (previous.get("temperature") or {}).get("station", {}).get("name", code)}] if code else [station]
-    found = None
-    for attempt in (1, 2):
-        for c in tries:
-            pts = series(c["code"], "meting", now - dt.timedelta(hours=24), now, TEMP)
-            log(f"Temperature {c['code']}: {len(pts)} values in the last 24 h")
-            if pts and pts[-1][0] > now - dt.timedelta(hours=12):
-                found = (c, pts)
-                break
-        if found or attempt == 2:
-            break
-        tries = [c for c in find_candidates(TEMP_SEARCH) if c["code"] != station["code"]][:12]
-    if not found:
+    prev = (previous.get("temperature") or {}).get("station") or {}
+    pinned = os.environ.get("TEMP_STATION") or prev.get("code")
+    names = {station["code"]: station["name"]}
+    if pinned:
+        names.setdefault(pinned, prev.get("name", pinned))
+        order = [pinned]
+    else:
+        cands = find_candidates(TEMP_SEARCH)
+        names.update({c["code"]: c["name"] for c in cands})
+        order = [station["code"]] + [c["code"] for c in cands if c["code"] != station["code"]]
+
+    found = latest_temperatures(order)
+    recent = [c for c in order if c in found and found[c][0] > now - dt.timedelta(hours=12)]
+    if not recent and pinned:
+        log(f"Temperature: {pinned} has no recent value any more; searching again")
+        return water_temperature(station, {}, now) if not os.environ.get("TEMP_STATION") else None
+    if not recent:
         log("No water temperature found nearby; leaving it out.")
         return None
-    c, pts = found
-    t, v = pts[-1]
-    return {"station": c, "time": iso(t), "celsius": round(v, 1)}
+    code = recent[0]                     # first in order = closest to Zutphen
+    t, v, unit = found[code]
+    log(f"Using water temperature from {code}")
+    return {"station": {"code": code, "name": names.get(code, code)}, "time": iso(t), "celsius": round(v, 1), "unit": unit}
 
 
 # ---------- measurements ----------
 LEVEL = {"Compartiment": {"Code": "OW"}, "Grootheid": {"Code": "WATHTE"},
          "Eenheid": {"Code": "cm"}, "Hoedanigheid": {"Code": "NAP"}}
-TEMP = {"Compartiment": {"Code": "OW"}, "Grootheid": {"Code": "T"},
-        "Eenheid": {"Code": "oC"}, "Hoedanigheid": {"Code": "NVT"}}
 
 
 def series(code, proces, start, end, meta=LEVEL):
@@ -201,7 +235,11 @@ def main(out_path):
     future = [(t, v) for t, v in future if t > past[-1][0]]
     log(f"{station['code']}: {len(future)} forecast values")
 
-    temperature = water_temperature(station, previous, now)
+    try:                                   # temperature is optional: never lose the level over it
+        temperature = water_temperature(station, previous, now)
+    except Exception as e:
+        log(f"Temperature lookup failed ({e!r}); keeping the previous value if any")
+        temperature = previous.get("temperature")
 
     t_last, v_last = past[-1]
     ref = [v for t, v in past if t <= t_last - dt.timedelta(hours=6)]
