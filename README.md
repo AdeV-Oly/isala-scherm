@@ -1,5 +1,7 @@
 # Isala info screen
 
+[![Waterstand Zutphen](https://github.com/AdeV-Oly/isala-scherm/actions/workflows/waterstand.yml/badge.svg)](https://github.com/AdeV-Oly/isala-scherm/actions/workflows/waterstand.yml)
+
 Live web pages for the canteen screen (PlaySignage, Website plugin), hosted with GitHub Pages:
 `https://adev-oly.github.io/isala-scherm/<folder>/<file>.html`
 
