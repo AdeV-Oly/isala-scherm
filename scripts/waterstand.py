@@ -135,7 +135,8 @@ def water_temperature(station, previous, now):
     pinned = os.environ.get("TEMP_STATION") or prev.get("code")
     names = {station["code"]: station["name"]}
     if pinned:
-        names.setdefault(pinned, prev.get("name", pinned))
+        # Reuse the stored name only if it belongs to this code; else derive one ("eefde.sluis.beneden" -> "Eefde")
+        names.setdefault(pinned, prev.get("name") if prev.get("code") == pinned else pinned.split(".")[0].title())
         order = [pinned]
     else:
         cands = find_candidates(TEMP_SEARCH)
@@ -145,7 +146,7 @@ def water_temperature(station, previous, now):
     found = latest_temperatures(order)
     recent = [c for c in order if c in found and found[c][0] > now - dt.timedelta(hours=12)]
     if not recent and pinned:
-        log(f"Temperature: {pinned} has no recent value any more; searching again")
+        log(f"Temperature: {pinned} has no recent value" + ("; TEMP_STATION is pinned, so leaving it out" if os.environ.get("TEMP_STATION") else "; searching again"))
         return water_temperature(station, {}, now) if not os.environ.get("TEMP_STATION") else None
     if not recent:
         log("No water temperature found nearby; leaving it out.")
