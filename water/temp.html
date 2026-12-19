@@ -7,7 +7,8 @@
 <link rel="stylesheet" href="../core/base.css">
 <style>
 .lbl { display: flex; align-items: center; gap: 16px; font-size: 44px; color: var(--muted); white-space: nowrap; }
-.lbl svg { width: 52px; height: 52px; stroke-width: 2; }
+.lbl svg { width: 52px; height: 52px; stroke-width: 2; flex: none; }
+.lbl span { overflow: hidden; text-overflow: ellipsis; }
 .row { display: flex; align-items: center; gap: 32px; margin-top: 6px; }
 .val { font-size: 100px; white-space: nowrap; flex: none; }
 #tag { font-size: 40px; font-weight: 600; white-space: pre-line; line-height: 1.15; }
@@ -33,7 +34,8 @@ IsalaWater.start((m, meta) => {
   if (!t) { $('val').textContent = m ? 'niet beschikbaar' : '–'; $('val').style.fontSize = m ? '56px' : ''; $('tag').textContent = ''; return; }
   $('val').style.fontSize = '';
   $('val').textContent = t.text;
-  $('lbl').textContent = 'Watertemperatuur' + (t.local ? '' : ' (' + t.station + ')');
+  // Short place name: "Lobith, Bovenrijn, haven" -> "Lobith"
+  $('lbl').textContent = 'Watertemperatuur' + (t.local ? '' : ' (' + t.station.split(',')[0].trim() + ')');
   document.querySelector('.row').style.opacity = t.stale ? '.35' : '';
   // Like the other modules: old data gives no warning and no reassurance.
   const tag = $('tag');
