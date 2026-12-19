@@ -1,0 +1,49 @@
+# Fetches the IJssel water level at Zutphen from Rijkswaterstaat every 15 minutes and
+# publishes it as waterstand.json on the "data" branch. The screen reads it from:
+# https://raw.githubusercontent.com/<owner>/<repo>/data/waterstand.json
+#
+# The data branch is force-pushed as a single commit each run, so it never builds up history
+# and the main branch (and GitHub Pages) are untouched.
+
+name: Waterstand Zutphen
+
+on:
+  schedule:
+    - cron: "7,22,37,52 * * * *"   # every 15 min; GitHub may run it a few minutes late
+  workflow_dispatch:                # "Run workflow" button for testing
+
+permissions:
+  contents: write
+
+concurrency:
+  group: waterstand
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      STATION: ""   # leave empty on the first run; pin the code from the log here if needed
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Get previous data (reuses the station code)
+        run: |
+          mkdir -p out
+          if git fetch --depth 1 origin data 2>/dev/null; then
+            git show origin/data:waterstand.json > out/waterstand.json || true
+          fi
+
+      - name: Fetch from Rijkswaterstaat
+        run: python3 scripts/waterstand.py out/waterstand.json
+
+      - name: Publish to data branch
+        run: |
+          cd out
+          git init -q -b data
+          git config user.name "isala-scherm bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add waterstand.json
+          git commit -qm "Waterstand $(date -u +%Y-%m-%dT%H:%MZ)"
+          git push -qf "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" data
