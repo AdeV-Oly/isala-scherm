@@ -16,6 +16,11 @@
       ijssel: 650,                // above: not on the IJssel
       ban: 700                    // above: no rowing at all
     },
+    tempLimits: {                 // °C water temperature (check against the reglement)
+      vest: 15,                   // below: steersperson wears a life vest
+      winter: 10                  // below: extra rules for skiffs and two-person boats
+    },
+    tempStaleAfterHours: 6,
     refreshMinutes: 5,
     staleAfterMinutes: 90,        // measurement older than this: dimmed + flagged
     timezone: 'Europe/Amsterdam'
@@ -48,7 +53,19 @@
       : ch > 0 ? { dir: 'up', text: 'Gestegen: +' + ch + ' cm in 6 uur' }
       : { dir: 'down', text: 'Gedaald: ' + ch + ' cm in 6 uur' };
 
+    const T = raw.temperature;
+    const temp = T ? (() => {
+      const c = T.celsius, at = new Date(T.time), TL = CONFIG.tempLimits;
+      return {
+        celsius: c, text: c.toFixed(1).replace('.', ',') + ' °C', at, atText: hm(at),
+        station: T.station.name, local: /zutphen/i.test(T.station.code),
+        stale: (Date.now() - at) / 3600e3 > CONFIG.tempStaleAfterHours,
+        state: c < TL.winter ? 'winter' : c < TL.vest ? 'vest' : 'none'
+      };
+    })() : null;
+
     return {
+      temp,
       cm, level: metres(cm), measuredAt, measuredText: hm(measuredAt),
       station: raw.station, past, forecast, trend, state,
       soonBan: soonBan && { at: dayHm(soonBan.t), cm: soonBan.cm },
