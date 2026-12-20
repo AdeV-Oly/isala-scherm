@@ -1,0 +1,38 @@
+# Reads upcoming activities from zrzv-isala.nl/totale-kalender every hour and publishes agenda.json on the
+# "data-agenda" branch (its own branch, so it never touches the other data branches).
+# The screen reads it from:
+# https://raw.githubusercontent.com/<owner>/<repo>/data-agenda/agenda.json
+
+name: Agenda Isala
+
+on:
+  schedule:
+    - cron: "11 * * * *"           # hourly; GitHub may run it a few minutes late
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: agenda
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Read the calendar from the club website
+        run: python3 scripts/agenda.py out/agenda.json
+
+      - name: Publish to data-agenda branch
+        run: |
+          cd out
+          git init -q -b data-agenda
+          git config user.name "isala-scherm bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add agenda.json
+          git commit -qm "Agenda $(date -u +%Y-%m-%dT%H:%MZ)"
+          git push -qf "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" data-agenda
