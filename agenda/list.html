@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Isala – Agenda</title>
+<link rel="stylesheet" href="../core/base.css">
+<!-- The next activities as rows: red date block, name + category tag, day/time and place, countdown.
+     Today and tomorrow get a light row with a "Vandaag"/"Morgen" label. ?n=5 sets the number of rows. -->
+<style>
+[data-box] { justify-content: flex-start; gap: 20px; }
+.row {
+  display: flex; align-items: center; gap: 40px; height: 127px; flex: none; box-sizing: border-box;
+  padding-right: 36px; background: rgba(46, 46, 102, .6); border-radius: 18px; overflow: hidden;
+  --head: var(--text); --muted-row: rgba(237, 236, 242, .8); --tag: rgba(237, 236, 242, .55);
+}
+.row.hi { background: #F2F1EC; color: #1F1E1D; --head: #3B3B7E; --muted-row: #4A4A5E; --tag: #3B3B7E; }
+.date {
+  flex: none; width: 127px; height: 127px; background: var(--red); color: var(--text);
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+  font-family: var(--font-head); line-height: 1;
+}
+.date .d { font-weight: 700; font-size: 64px; }
+.date .m { font-weight: 600; font-size: 32px; letter-spacing: 3px; }
+.main { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: 8px; }
+.top { display: flex; align-items: center; gap: 22px; min-width: 0; }
+.name {
+  font-family: var(--font-head); font-weight: 600; font-size: 56px; line-height: 1.1; color: var(--head);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0;
+}
+.tag {
+  flex: none; border: 3px solid var(--tag); color: var(--head); border-radius: 10px; padding: 2px 14px;
+  font-size: 30px; font-weight: 600; letter-spacing: 1.5px; text-transform: uppercase; line-height: 1.2;
+}
+.meta { display: flex; align-items: center; gap: 40px; font-size: 40px; color: var(--muted-row); white-space: nowrap; overflow: hidden; }
+.meta span { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.meta span:first-child { flex: none; }
+.meta span.place { flex: 1 1 auto; overflow: hidden; text-overflow: ellipsis; display: block; }
+.meta svg { width: 38px; height: 38px; flex: none; fill: none; stroke: var(--muted-row); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.rel { flex: none; font-size: 40px; color: rgba(237, 236, 242, .8); white-space: nowrap; }
+.when {
+  flex: none; background: #3B3B7E; color: var(--text); font-family: var(--font-head); font-weight: 600;
+  font-size: 48px; letter-spacing: 2px; text-transform: uppercase; border-radius: 12px; padding: 8px 28px; line-height: 1.1;
+}
+.empty { font-size: 56px; color: var(--muted); margin-top: 40px; }
+</style>
+</head>
+<body>
+<div data-box="1640x715" id="list"><div class="empty">Agenda laden…</div></div>
+<script src="../core/agenda.js"></script>
+<script>
+const CLOCK = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>';
+const PIN = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>';
+const esc = (s) => String(s == null ? '' : s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+IsalaAgenda.start((items, meta) => {
+  const list = document.getElementById('list');
+  if (!items) {
+    list.innerHTML = '<div class="empty">' + (meta.error ? 'Agenda niet beschikbaar' : 'Agenda laden…') + '</div>';
+    return;
+  }
+  if (!items.length) { list.innerHTML = '<div class="empty">Geen activiteiten gepland</div>'; return; }
+  list.innerHTML = items.map((it) => `
+    <div class="row${it.when ? ' hi' : ''}">
+      <div class="date"><div class="d">${it.day}</div><div class="m">${it.month}</div></div>
+      <div class="main">
+        <div class="top">
+          <div class="name">${esc(it.title)}</div>
+          ${it.category ? `<div class="tag">${esc(it.category)}</div>` : ''}
+        </div>
+        <div class="meta">
+          <span>${CLOCK}${it.weekday}${it.time ? ', ' + it.time : ''}</span>
+          ${it.location ? `<span class="place">${PIN.replace('<svg', '<svg style="vertical-align: -6px; margin-right: 12px"')}${esc(it.location)}</span>` : ''}
+        </div>
+      </div>
+      ${it.when ? `<div class="when">${it.when}</div>` : `<div class="rel">${it.rel}</div>`}
+    </div>`).join('');
+});
+</script>
+</body>
+</html>
