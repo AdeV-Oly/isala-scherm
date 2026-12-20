@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Isala – Nieuwsbericht</title>
+<link rel="stylesheet" href="../core/base.css">
+<!--
+  One news tile: photo filling the zone, title over it. Scales with the zone's width.
+  ?i=0 newest, ?i=1 second, … · ?size=l for the large tile (bigger title, 3 lines)
+-->
+<style>
+html, body { display: block; }
+.tile { position: absolute; inset: 0; overflow: hidden; background: #2E2E66; }
+.tile img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.fallback { position: absolute; inset: 0; display: none; }
+.tile.noimg .fallback { display: block; }
+.tile.noimg img { display: none; }
+.band {
+  position: absolute; left: 0; right: 0; bottom: 0;
+  background: rgba(28, 28, 46, .84);
+  padding: 3.2vw 4.4vw 3.6vw;
+  display: flex; flex-direction: column; gap: 1.2vw;
+}
+.meta { display: flex; align-items: center; gap: 2vw; font-size: 4.6vw; color: var(--muted); white-space: nowrap; }
+.new { background: var(--red); color: var(--text); font-weight: 600; border-radius: .8vw; padding: .2vw 1.6vw; }
+.title {
+  font-family: var(--font-head); font-weight: 600; line-height: 1.08; font-size: 6.6vw;
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden;
+}
+body.l .title { font-size: 7.4vw; -webkit-line-clamp: 3; }
+body.l .meta { font-size: 4.2vw; }
+</style>
+</head>
+<body>
+<div class="tile noimg" id="tile">
+  <svg class="fallback" viewBox="0 0 800 450" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+    <path d="M0 250 C 130 190, 270 310, 400 250 S 670 190, 800 250 V450 H0 Z" fill="#EDECF2" fill-opacity=".08"/>
+    <path d="M0 300 C 140 255, 280 345, 420 300 S 680 255, 800 300 V450 H0 Z" fill="#EDECF2" fill-opacity=".06"/>
+  </svg>
+  <img id="img" alt="">
+  <div class="band">
+    <div class="meta"><span id="date"></span><span id="new" class="new" hidden>Nieuw</span></div>
+    <div class="title" id="title">Nieuws laden…</div>
+  </div>
+</div>
+<script src="../core/news.js"></script>
+<script>
+if (new URLSearchParams(location.search).get('size') === 'l') document.body.classList.add('l');
+const img = document.getElementById('img'), tile = document.getElementById('tile');
+img.addEventListener('load', () => tile.classList.remove('noimg'));
+img.addEventListener('error', () => tile.classList.add('noimg'));   // broken link: plain tile
+
+IsalaNews.start((items, meta) => {
+  const it = items && items[meta.index];
+  if (!it) {
+    document.getElementById('title').textContent = items ? '' : (meta.error ? 'Nieuws niet beschikbaar' : 'Nieuws laden…');
+    return;
+  }
+  document.getElementById('title').textContent = it.title;
+  document.getElementById('date').textContent = [it.dateText, it.category].filter(Boolean).join(' · ');
+  document.getElementById('new').hidden = !it.isNew;
+  if (it.image && img.getAttribute('src') !== it.image) { tile.classList.add('noimg'); img.src = it.image; }
+  if (!it.image) { img.removeAttribute('src'); tile.classList.add('noimg'); }
+});
+</script>
+</body>
+</html>
