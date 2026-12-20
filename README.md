@@ -2,6 +2,7 @@
 
 [![Waterstand Zutphen](https://github.com/AdeV-Oly/isala-scherm/actions/workflows/waterstand.yml/badge.svg)](https://github.com/AdeV-Oly/isala-scherm/actions/workflows/waterstand.yml)
 [![Nieuws Isala](https://github.com/AdeV-Oly/isala-scherm/actions/workflows/nieuws.yml/badge.svg)](https://github.com/AdeV-Oly/isala-scherm/actions/workflows/nieuws.yml)
+[![Agenda Isala](https://github.com/AdeV-Oly/isala-scherm/actions/workflows/agenda.yml/badge.svg)](https://github.com/AdeV-Oly/isala-scherm/actions/workflows/agenda.yml)
 
 Live web pages for the canteen screen (PlaySignage, Website plugin), hosted with GitHub Pages:
 `https://adev-oly.github.io/isala-scherm/<folder>/<file>.html`
@@ -15,16 +16,20 @@ core/            shared by every page – keep this folder at the top of the rep
   sun.js         sunrise/sunset for Zutphen, calculated locally (no internet needed)
   water.js       water level: reads waterstand.json, limits, trend, stale handling, scaling
   news.js        news: reads nieuws.json, dates, "Nieuw" tag
+  agenda.js      agenda: reads agenda.json, "Vandaag"/"Morgen", countdown
 weer/            weather slide + its modules
 klok/            "Vandaag" slide (clock + sun) + its modules
 water/           water-level slide + its modules
 news/            news slide + its tile module
+agenda/          agenda slide + its list module
 scripts/
   waterstand.py  fetches the IJssel level at Zutphen from Rijkswaterstaat (run by GitHub Actions)
   nieuws.py      reads the latest news from zrzv-isala.nl (run by GitHub Actions)
+  agenda.py      reads upcoming activities from zrzv-isala.nl/totale-kalender (run by GitHub Actions)
 .github/workflows/
   waterstand.yml runs waterstand.py every 15 min and publishes waterstand.json on the "data" branch
   nieuws.yml     runs nieuws.py every hour and publishes nieuws.json on the "data-nieuws" branch
+  agenda.yml     runs agenda.py every hour and publishes agenda.json on the "data-agenda" branch
 ```
 
 Every page loads `../core/…`, so pages must sit exactly one folder below `core/`.
@@ -49,6 +54,8 @@ Every page loads `../core/…`, so pages must sit exactly one folder below `core
 | [water/chart.html](https://adev-oly.github.io/isala-scherm/water/chart.html) | Last 2 days measured + Rijkswaterstaat forecast, with the 6,50 and 7,00 m lines | 800 × 600 |
 | [news/slide.html](https://adev-oly.github.io/isala-scherm/news/slide.html) | Complete news slide: newest article large on the left, 2nd and 3rd on the right. One full-screen zone | 1920 × 1080 |
 | [news/item.html](https://adev-oly.github.io/isala-scherm/news/item.html?i=0) | One news tile: photo with title over it. `?i=0` newest, `?i=1` second…; `?size=l` for a large tile. Fills its zone | any |
+| [agenda/slide.html](https://adev-oly.github.io/isala-scherm/agenda/slide.html) | Complete agenda slide: next 5 activities. One full-screen zone | 1920 × 1080 |
+| [agenda/list.html](https://adev-oly.github.io/isala-scherm/agenda/list.html) | The activity rows: red date block, category tag, day/time and place, countdown; today and tomorrow highlighted. `?n=5` rows | 1640 × 715 |
 
 Full slides have their own background, title, wave and ISALA, because a Website zone is drawn on
 top of other PlaySignage layers. Module pages are transparent, for use in separate zones.
@@ -88,6 +95,15 @@ The club site has no RSS feed, so `scripts/nieuws.py` reads its HTML once an hou
 Photo, in order: a photo in the article, its share image (unless it's the site-wide default),
 the thumbnail on the overview, else a plain tile. The log shows which source each photo came from.
 If e-Captain changes its layout the job fails (red badge) and the slide keeps the last news it had.
+
+## Agenda (GitHub Actions)
+
+`scripts/agenda.py` reads `/totale-kalender` once an hour: date, times, name, location and link per row.
+The category is the hover text of the coloured strip at the start of each row (only Wedstrijd is coloured
+on the site; the screen shows all categories as neutral tags, because yellow means safety there).
+The year comes from the table header and goes up when the months wrap around (december → januari).
+The slide works out "Vandaag", "Morgen" and the countdown itself, every minute, so it stays right
+between runs. Countdown: in days up to 3 weeks, then in weeks (`CONFIG` in `core/agenda.js`).
 
 ## Safety behaviour
 
