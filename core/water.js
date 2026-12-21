@@ -22,7 +22,7 @@
     },
     tempStaleAfterHours: 6,
     refreshMinutes: 5,
-    staleAfterMinutes: 90,        // measurement older than this: dimmed + flagged
+    staleAfterMinutes: 480,       // measurement older than this: dimmed + flagged
     timezone: 'Europe/Amsterdam'
   };
 
