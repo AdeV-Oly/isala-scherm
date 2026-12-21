@@ -108,7 +108,7 @@ between runs. Countdown: in days up to 3 weeks, then in weeks (`CONFIG` in `core
 ## Safety behaviour
 
 - Weather data older than 45 minutes is dimmed and the status module turns red.
-- A water-level measurement older than 90 minutes is dimmed and flagged; warnings and reassurances are hidden.
+- A water-level measurement older than 480 minutes is dimmed and flagged; warnings and reassurances are hidden.
 - The advice module never warns or reassures on old data; it falls back to the plain rule.
 - Weather models don't see river fog or local gusts. The screen is indicative; the reglement and
   the steersperson decide.
