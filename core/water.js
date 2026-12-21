@@ -20,7 +20,7 @@
       vest: 15,                   // below: steersperson wears a life vest
       winter: 10                  // below: extra rules for skiffs and two-person boats
     },
-    tempStaleAfterHours: 6,
+    tempStaleAfterHours: 8,
     refreshMinutes: 5,
     staleAfterMinutes: 480,       // measurement older than this: dimmed + flagged
     timezone: 'Europe/Amsterdam'
