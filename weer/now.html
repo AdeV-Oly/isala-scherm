@@ -29,8 +29,9 @@ IsalaWeather.start((m, meta) => {
   if (!m) { if (meta.error) document.getElementById('cond').textContent = 'Geen weerdata'; return; }
   document.getElementById('icon').innerHTML = IsalaWeather.ICONS[m.icon];
   document.getElementById('temp').textContent = m.temp + '°';
-  document.getElementById('cond').textContent = m.text;
   document.getElementById('feels').textContent = 'Voelt als ' + m.feels + '°';
+  document.getElementById('cond').textContent = m.text;
+  document.getElementById('cond').classList.toggle('pill-danger', m.icon === 'fog');
 });
 </script>
 </body>
