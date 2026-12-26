@@ -1,0 +1,96 @@
+{
+ "source": "https://www.zrzv-isala.nl/totale-kalender",
+ "fetchedAt": "2026-12-26T05:44:08+00:00",
+ "items": [
+  {
+   "date": "2027-01-03",
+   "start": "16:00",
+   "end": "18:00",
+   "title": "Nieuwjaarsborrel",
+   "location": "Botenhuis",
+   "category": "Algemeen",
+   "url": "https://www.zrzv-isala.nl/activiteiten/2544/nieuwjaarsborrel"
+  },
+  {
+   "date": "2027-01-20",
+   "start": "19:30",
+   "end": "21:30",
+   "title": "ROC vergadering",
+   "location": "Bestuurskamer botenhuis",
+   "category": "Opleiding",
+   "url": "https://www.zrzv-isala.nl/activiteiten/2533/roc-vergadering"
+  },
+  {
+   "date": "2027-02-14",
+   "start": null,
+   "end": null,
+   "title": "Twentsche Winterwedstrijden",
+   "location": "Hengelo",
+   "category": "Wedstrijd",
+   "url": "https://www.zrzv-isala.nl/activiteiten/2549/twentsche-winterwedstrijden"
+  },
+  {
+   "date": "2027-03-01",
+   "start": "19:30",
+   "end": "21:00",
+   "title": "Instructieavond coaches & slagroeiers, eerste bijeenkomst",
+   "location": "Kantine botenhuis Isala",
+   "category": "Opleiding",
+   "url": "https://www.zrzv-isala.nl/activiteiten/2545/instructieavond-coaches-slagroeiers-eerste-bijeenkomst"
+  },
+  {
+   "date": "2027-03-06",
+   "start": null,
+   "end": null,
+   "title": "Head of the River Amstel",
+   "location": "Amsterdam",
+   "category": "Wedstrijd",
+   "url": "https://www.zrzv-isala.nl/activiteiten/2550/head-of-the-river-amstel"
+  },
+  {
+   "date": "2027-03-06",
+   "start": "11:00",
+   "end": "13:00",
+   "title": "Praktijkles Bak & Boot",
+   "location": "Isala botenhuis",
+   "category": "Opleiding",
+   "url": "https://www.zrzv-isala.nl/activiteiten/2547/praktijkles-bak-boot"
+  },
+  {
+   "date": "2027-03-15",
+   "start": "19:30",
+   "end": "21:00",
+   "title": "Instructieavond coaches en slagroeiers, tweede bijeenkomst",
+   "location": "Kantine botenhuis Isala",
+   "category": "Opleiding",
+   "url": "https://www.zrzv-isala.nl/activiteiten/2546/instructieavond-coaches-en-slagroeiers-tweede-bijeenkomst"
+  },
+  {
+   "date": "2027-03-20",
+   "start": null,
+   "end": null,
+   "title": "Tweehead",
+   "location": "Amsterdam",
+   "category": "Wedstrijd",
+   "url": "https://www.zrzv-isala.nl/activiteiten/2551/tweehead"
+  },
+  {
+   "date": "2027-03-20",
+   "start": "11:00",
+   "end": "13:00",
+   "title": "Praktijkles Bak & Boot",
+   "location": "Isala botenhuis",
+   "category": "Opleiding",
+   "url": "https://www.zrzv-isala.nl/activiteiten/2548/praktijkles-bak-boot"
+  },
+  {
+   "date": "2027-03-21",
+   "start": null,
+   "end": null,
+   "title": "Skiffhead",
+   "location": "Amsterdam",
+   "category": "Wedstrijd",
+   "url": "https://www.zrzv-isala.nl/activiteiten/2552/skiffhead"
+  }
+ ]
+}
